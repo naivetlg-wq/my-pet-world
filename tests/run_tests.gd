@@ -17,8 +17,7 @@ func _initialize() -> void:
 	for p in ["res://scripts/pet/pet_data.gd", "res://scripts/pet/cat_body.gd", "res://scripts/pet/pet_controller.gd",
 			"res://scripts/pet/food_bowl.gd", "res://scripts/core/game_state.gd", "res://scripts/core/i18n.gd",
 			"res://scripts/core/sfx.gd", "res://scripts/ui/ui_kit.gd", "res://scripts/ui/main_menu.gd",
-			"res://scripts/ui/adopt.gd", "res://scripts/ui/pet_preview.gd", "res://scripts/play/home_3d.gd",
-			"res://scripts/play/ar_stage.gd", "res://scripts/play/pet_home.gd"]:
+			"res://scripts/ui/adopt.gd", "res://scripts/ui/pet_preview.gd", "res://scripts/play/ar_stage.gd", "res://scripts/play/pet_home.gd"]:
 		var s: GDScript = load(p)
 		check(s != null and s.can_instantiate(), p)
 

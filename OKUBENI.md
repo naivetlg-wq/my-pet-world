@@ -2,17 +2,21 @@
 
 Godot 4.7.2 · GDScript · Android + iPhone · Dikey ekran · Türkçe / İngilizce
 
-## 1. Şu an çalışan özellikler (Aşama 1 + Aşama 2'nin kodu)
-- Ana menü: **Yeni Bir Dost Edin** / **Dostumun Hatırası** (hatıra bölümü Aşama 8'de gelecek; şu an açıklama gösterir).
-- Sahiplenme: kedi seçimi (köpek "yakında"), isim, 6 tüy rengi, 4 desen (düz, tekir, smokin, benekli), 4 karakter (oyuncu, sakin, meraklı, tembel). Karakter davranışı değiştirir.
-- 3D kedi: yürür, oturur, yemek yer, su içer, uyur, göz kırpar, kuyruk sallar, oyuncuya bakar.
-- **Sevme:** parmağını kedinin üzerinde kaydır. Baş → gözlerini kapatıp mırlar. Sırt → kuyruğunu dikip mırlar. Karın → bazen pati atar. Sevgi artar, kalpler çıkar.
-- **Besleme:** 3 mama çeşidi + su. Kap kedinin önüne konur, kedi yürüyüp gelir, yer, kap boşalır.
-- **Yanıma Gel** düğmesi, boş zemine dokununca oraya yürüme.
-- İhtiyaçlar (mama, su, sevgi, oyun, enerji, temizlik, sağlık) gerçek saate göre azalır. Oyun kapalıyken de devam eder ama **20'nin altına inmez** (oyuncu cezalandırılmaz). Gece kapalı kalırsa kedi uyumuş sayılır; sabah açınca "Günaydın" der.
-- Seviye, XP, altın; otomatik kayıt (`user://save.json`).
-- **AR modu (telefonda):** kamera açılır, zemin taranır, zemine dokununca kedi oraya *çapa (anchor)* ile sabitlenir; telefonu gezdirseniz de yerinde kalır. Gerçek zemine gölge düşer. Kedi ekrandan çıkarsa kenarda **pati + yön oku** ("Minnoş solunda!") çıkar.
-- **3D Oda modu:** AR desteklemeyen cihazlarda (ve bilgisayarda) sanal oda. Sürükle = kamerayı döndür, iki parmak = yakınlaştır.
+## 1. Şu anki sürüm: YALNIZCA GERÇEK KAMERA (Pokémon GO tarzı AR)
+Sanal ev, sanal oda, sanal zemin ya da mobilya **yoktur** (önceki 3D oda modu tamamen silindi).
+1. Oyun açılır → kamera izni istenir → telefonun **arka kamerası** açılır, ekranda gerçek ortam görünür.
+2. ARCore gerçek zemini tarar (bulunan zemin hafif mavi görünür), ekranın ortasında bir **yerleştirme halkası** belirir.
+3. Halkaya veya zemine dokunulur → kedi oraya bir **ARCore Anchor** (çapa) ile sabitlenir.
+4. Telefon sağa sola çevrilse de kedi gerçek dünyadaki aynı noktada kalır; ekrandan çıkarsa kenarda pati + yön oku çıkar.
+5. Kedinin üzerinde parmağı kaydırınca sevilir (mırlar, kalpler çıkar); Mama / Su düğmesiyle kap gerçek zemine konur, kedi gidip yer.
+6. ↺ düğmesi kediyi yeniden yerleştirir. Gerçek zemine kedinin gölgesi düşer.
+
+ARCore desteklemeyen cihazda "Bu cihaz Google ARCore desteklemiyor" yazar; yerine sahte bir 3D oda açılmaz.
+Ana menü ve sahiplenme ekranı kodda duruyor ama AR gerçek cihazda doğrulanana kadar bağlı değil (varsayılan kedi: Minnoş).
+
+**Bilgisayardaki test:** PocketAR'ın "kayıtlı oturum" özelliğiyle, telefonun sağa sola döndüğü sahte bir kamera kaydı
+(`tests/fixtures/floor.jsonl`) üzerinde AR kodu baştan sona çalıştırıldı: zemin bulma, halka, çapa ile yerleştirme,
+kamera dönerken kedinin yerinde kalması, besleme ve sevme. Gerçek ARCore ise ancak gerçek cihazda denenebilir.
 
 ## 2. Teknik kararlar
 | Konu | Seçim | Neden |
@@ -28,7 +32,7 @@ Godot 4.7.2 · GDScript · Android + iPhone · Dikey ekran · Türkçe / İngili
 - **AR modu gerçek bir telefonda henüz test edilmedi.** Kod bilgisayarda derlendi, 3D mod bilgisayarda çalıştırılıp ekran görüntüsüyle kontrol edildi. AR yalnızca telefonda çalışır.
 - PocketAR erken sürüm (0.0.2). Şunları **desteklemiyor**: kedinin mobilyanın *arkasına* gizlenmesi (derinlik örtmesi), ortam ışığına uyum, **uygulama kapanınca evdeki konumun hatırlanması**. Yani uygulamayı her açtığınızda kediyi zemine yeniden yerleştirirsiniz. Aşama 3'teki "evin içinde dolaşma ve önceki konumu bulma" için ek yerel (native) geliştirme gerekecek (iPhone: ARWorldMap, Android: kalıcı çapalar). Bu, projenin teknik olarak en zor kısmı.
 - Kedi sesleri şimdilik **bilgisayarla sentezlenmiş geçici seslerdir**. Yayından önce gerçek kedi kayıtları eklenecek.
-- Köpek, yıkama, oyuncaklar, bildirimler, mağaza, aile paneli, hatıra bölümü: plana göre sonraki aşamalarda.
+- Ana menü/sahiplenme bağlantısı, köpek, yıkama, oyuncaklar, bildirimler, mağaza, aile paneli, hatıra bölümü: plana göre sonraki aşamalarda.
 
 ## 4. Klasör yapısı
 ```
@@ -44,7 +48,6 @@ tests/          run_tests.gd (otomatik testler)
 `addons/pocketar/bin/` (110 MB) depoda tutulmaz; derleme sırasında otomatik indirilir.
 
 ## 5. Nasıl denenir
-- **Bilgisayar (Windows):** `MyPetWorld-Windows.zip` içini bir klasöre çıkarın, `MyPetWorld.exe`'ye çift tıklayın (3D oda modu).
 - **Android:** GitHub deposunun "Releases" sayfasındaki `MyPetWorld.apk`.
 - **iPhone:** "Releases" sayfasındaki `MyPetWorld.ipa` → Sideloadly ile yükleme (önceki oyunlarınızdaki gibi).
 

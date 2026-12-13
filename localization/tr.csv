@@ -61,19 +61,19 @@ SAY_GOOD_MORNING,Günaydın! %s seni bekliyordu.
 SAY_MISSED_YOU,%s seni özlemiş!
 SAY_HELLO,Merhaba! Ben %s.
 SAY_COMING,%s yanına geliyor!
-AR_UNSUPPORTED,Bu cihaz AR desteklemiyor. 3D oda moduna geçildi.
+AR_UNSUPPORTED,"Bu cihaz Google ARCore desteklemiyor, bu yüzden gerçek kamera modu çalışamıyor."
 AR_STARTING,Kamera açılıyor...
 AR_NEEDS_INSTALL,AR için Google Play AR Hizmetleri gerekiyor. Lütfen yükleyin.
 AR_NO_PERMISSION,Kamera izni gerekli. Ayarlardan kamera iznini açın.
 AR_PAUSED,AR duraklatıldı.
-AR_FAILED,AR başlatılamadı. 3D odayı deneyin.
+AR_FAILED,AR başlatılamadı. Uygulamayı kapatıp tekrar açın.
 AR_LOW_LIGHT,Ortam çok karanlık. Işığı açın.
 AR_TOO_FAST,Telefonu daha yavaş hareket ettirin.
 AR_NO_FEATURES,Zemini daha net görmem gerek. Desenli bir zemine doğru tutun.
 AR_SCAN,Telefonu zemine doğru tutup yavaşça sağa sola gezdirin.
-AR_TAP_FLOOR,Zemin bulundu! Dostunu yerleştirmek için zemine dokun.
-BTN_ROOM_3D,3D Oda
-BTN_AR,Gerçek Ev (AR)
+AR_TAP_FLOOR,"Zemin bulundu! Halkanın olduğu yere ya da zemine dokun, kedin oraya gelsin."
+BTN_REPLACE,Kediyi yeniden yerleştir
+AR_ONLY_DEVICE,Bu oyun telefonun gerçek kamerasıyla çalışır. Lütfen Android telefon veya tablette açın.
 BTN_FOOD,Mama
 BTN_WATER,Su
 BTN_COME,Yanıma Gel

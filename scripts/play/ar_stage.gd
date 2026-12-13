@@ -18,13 +18,20 @@ var _status := ""
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ar = preload("res://addons/pocketar/ar_view.tscn").instantiate() as ARView
 	match OS.get_name():
 		"iOS": ar.backend = ARView.Backend.ARKIT
 		"Android": ar.backend = ARView.Backend.ARCORE
-		_: ar.backend = ARView.Backend.SYNTHETIC
+		_:
+			# Yalnızca geliştirici testi: bilgisayarda kayıtlı sahte bir AR oturumuyla kod yolunu dener.
+			ar.backend = ARView.Backend.SCRIPTED
+			var scripted := ScriptedARInterface.new()
+			if scripted.load_fixture("res://tests/fixtures/floor.jsonl") != OK:
+				push_error("Test oturumu yüklenemedi")
+			scripted.advance_to(0)
+			ar.interface = scripted
 	ar.composition = ARView.Composition.IN_SCENE
 	ar.plane_finding_mode = PocketAR.PLANE_FINDING_HORIZONTAL
 	ar.handle_presses = false
@@ -48,7 +55,60 @@ func _ready() -> void:
 	_planes = ARPlaneVisualizer.new()
 	_planes.ar_view = ar
 	ar.scene_root.add_child(_planes)
+	_build_reticle()
 	_on_state(ar.session_state)
+
+
+## Zemin bulununca ekran ortasında görünen yerleştirme halkası (Pokémon GO tarzı)
+var _reticle: Node3D
+func _build_reticle() -> void:
+	_reticle = Node3D.new()
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.17
+	tm.outer_radius = 0.19
+	tm.rings = 48
+	tm.ring_segments = 8
+	ring.mesh = tm
+	ring.scale = Vector3(1, 0.15, 1)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1, 1, 1, 0.95)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material_override = m
+	_reticle.add_child(ring)
+	var disc := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.17
+	cm.bottom_radius = 0.17
+	cm.height = 0.002
+	cm.radial_segments = 48
+	disc.mesh = cm
+	var dm := StandardMaterial3D.new()
+	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dm.albedo_color = Color(1.0, 0.6, 0.4, 0.35)
+	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	disc.material_override = dm
+	_reticle.add_child(disc)
+	_reticle.visible = false
+	ar.scene_root.add_child(_reticle)
+
+
+func _update_reticle() -> void:
+	if _placed or ar.session_state != PocketAR.TRACKING:
+		_reticle.visible = false
+		return
+	var hits: Array[ARRaycastHit] = ar.raycast(ar.size * 0.5, PocketAR.ALIGNMENT_MASK_HORIZONTAL_UPWARD)
+	_reticle.visible = not hits.is_empty()
+	if _reticle.visible:
+		var p: Vector3 = hits[0].pose.origin
+		_reticle.global_position = p + Vector3(0, 0.003, 0)
+		var pulse := 1.0 + sin(Time.get_ticks_msec() * 0.006) * 0.06
+		_reticle.scale = Vector3(pulse, 1, pulse)
+
+
+func reticle_visible() -> bool:
+	return _reticle != null and _reticle.visible
 
 
 func _on_state(state: int) -> void:
@@ -76,7 +136,15 @@ func _on_state(state: int) -> void:
 	_set_status(key)
 
 
+var _fixture_t := 0
 func _process(_delta: float) -> void:
+	if ar.backend == ARView.Backend.SCRIPTED and ar.interface:
+		_fixture_t += 16000
+		ar.interface.call("advance_to", _fixture_t)
+	# Çapa takibi: telefon gerçek dünyadaki yeri bulduğu sürece kedi görünür
+	if _placed and is_instance_valid(_anchor_node) and _anchor:
+		_anchor_node.visible = _anchor.tracking_state == ARAnchorTracker.TRACKING
+	_update_reticle()
 	if not _placed and ar.session_state == PocketAR.TRACKING and ar.tracking_reason == PocketAR.NONE:
 		_set_status("AR_TAP_FLOOR" if _planes.plane_count > 0 else "AR_SCAN")
 
@@ -115,6 +183,9 @@ func handle_tap(screen_pos: Vector2) -> bool:
 		return false
 	var hits: Array[ARRaycastHit] = ar.raycast(ar.view_point(screen_pos), PocketAR.ALIGNMENT_MASK_HORIZONTAL_UPWARD)
 	if hits.is_empty():
+		# Dokunulan yerde zemin yoksa ortadaki halkanın yerine koy
+		hits = ar.raycast(ar.size * 0.5, PocketAR.ALIGNMENT_MASK_HORIZONTAL_UPWARD)
+	if hits.is_empty():
 		return false
 	_anchor = ar.create_anchor_from_hit(hits[0])
 	if _anchor == null:
@@ -145,6 +216,7 @@ func handle_tap(screen_pos: Vector2) -> bool:
 	pet_space.add_child(catcher)
 	_placed = true
 	_planes.visible = false
+	_reticle.visible = false
 	_set_status("")
 	pet_space_ready.emit()
 	return true

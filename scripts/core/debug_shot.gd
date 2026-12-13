@@ -18,7 +18,7 @@ func _ready() -> void:
 		"menu": _plan = [[60, "save"]]
 		"adopt": _plan = [[5, "scene:res://scenes/adopt.tscn"], [70, "save"]]
 		"poses": _plan = [[3, "poses"], [90, "save"]]
-		"home": _plan = [[5, "adopt"], [10, "scene:res://scenes/pet_home.tscn"], [140, "save"], [160, "feed"], [420, "save2"], [430, "pet"], [520, "save3"]]
+		"ar": _plan = [[2, "adopt"], [8, "scene:res://scenes/pet_home.tscn"], [80, "save"], [90, "place"], [200, "save2"], [210, "feed"], [470, "save3"], [480, "pet"], [560, "save4"]]
 
 
 func _process(_d: float) -> void:
@@ -78,6 +78,10 @@ func _do(what: String) -> void:
 				"walk": c.walk = 1.0
 			c.ready.connect(func() -> void: c.set_coat(Color(0.52, 0.53, 0.56), Color(0.95, 0.95, 0.95), [0, 1, 2, 3, 1, 2][i]))
 			i += 1
+	elif what == "place":
+		var home := get_tree().current_scene
+		var st = home.get("stage")
+		print("PLACE ", st.handle_tap(home.get_viewport_rect().size * Vector2(0.5, 0.6)))
 	elif what == "feed":
 		var home := get_tree().current_scene
 		home.call("_place_bowl", "food_fish")
@@ -91,9 +95,16 @@ func _do(what: String) -> void:
 			home.call("_spawn_heart")
 			home.call("_spawn_heart")
 	elif what.begins_with("save"):
+		var sc = get_tree().current_scene
+		if sc.get("stage") and sc.stage.get("_anchor"):
+			print("ANCHOR state=", sc.stage._anchor.tracking_state, " visible=", sc.stage._anchor_node.visible)
+			print("  anchor.transform=", sc.stage._anchor.transform)
+			print("  node.global=", sc.stage._anchor_node.global_transform)
+			print("  cam.global=", sc.stage.ar.camera.global_transform)
+			print("  pet.global=", sc.pet.global_position if sc.pet else null)
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
 		img.save_png("user://shot_%s%s.png" % [_name, what.substr(4)])
 		print("SHOT saved ", _name, what.substr(4))
-		if what == "save" and _name != "home" or what == "save3":
+		if (what == "save" and _name != "ar") or what == "save4":
 			get_tree().quit()

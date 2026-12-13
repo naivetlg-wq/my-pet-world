@@ -61,19 +61,19 @@ SAY_GOOD_MORNING,Good morning! %s was waiting for you.
 SAY_MISSED_YOU,%s missed you!
 SAY_HELLO,Hi! I'm %s.
 SAY_COMING,%s is coming to you!
-AR_UNSUPPORTED,This device doesn't support AR. Switched to 3D room.
+AR_UNSUPPORTED,"This device does not support Google ARCore, so the real-camera mode cannot run."
 AR_STARTING,Starting the camera...
 AR_NEEDS_INSTALL,AR needs Google Play Services for AR. Please install it.
 AR_NO_PERMISSION,Camera permission is needed. Please allow it in Settings.
 AR_PAUSED,AR paused.
-AR_FAILED,AR could not start. Try the 3D room.
+AR_FAILED,AR could not start. Close and reopen the app.
 AR_LOW_LIGHT,It's too dark. Turn on a light.
 AR_TOO_FAST,Move the phone more slowly.
 AR_NO_FEATURES,I need a clearer view of the floor. Aim at a textured surface.
 AR_SCAN,Point the phone at the floor and slowly move it around.
-AR_TAP_FLOOR,Floor found! Tap the floor to place your friend.
-BTN_ROOM_3D,3D Room
-BTN_AR,Real Home (AR)
+AR_TAP_FLOOR,Floor found! Tap the ring or the floor to place your cat.
+BTN_REPLACE,Place the cat again
+AR_ONLY_DEVICE,This game uses your phone's real camera. Please open it on an Android phone or tablet.
 BTN_FOOD,Food
 BTN_WATER,Water
 BTN_COME,Come Here
