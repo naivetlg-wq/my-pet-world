@@ -1,0 +1,90 @@
+keys,en
+MENU_TAGLINE,Your virtual friend lives in your real home
+MENU_CONTINUE,Continue · %s
+MENU_NEW_FRIEND,Adopt a New Friend
+MENU_NEW_FRIEND_DESC,"Adopt a cat, name it, care for it and bond."
+MENU_MEMORY,In Loving Memory
+MENU_MEMORY_DESC,Keep the memory of a pet you lost alive.
+MEMORY_COMING,"This section arrives in stage 8 of the development plan.
+
+You will be able to upload photos of the pet you lost and create a 3D keepsake that resembles them. It is a way to remember: it does not claim your pet has come back or that its mind has been recreated. Your photos will stay under your control and can be deleted at any time."
+SOUND_ON,Sound: On
+SOUND_OFF,Sound: Off
+PROTOTYPE,first prototype
+OK,OK
+BACK,Back
+ADOPT_TITLE,Your New Friend
+SPECIES_CAT,Cat
+SPECIES_DOG_SOON,Dog (soon)
+ADOPT_NAME,Name
+ADOPT_COLOR,Fur colour
+ADOPT_PATTERN,Pattern
+ADOPT_PERSONALITY,Personality
+ADOPT_REAL_PET_NOTE,Remember: caring for a virtual pet is not the same as caring for a real one. Real animals need effort and love every single day.
+ADOPT_GO,Adopt
+COAT_ORANGE,Ginger
+COAT_GREY,Grey
+COAT_BLACK,Black
+COAT_WHITE,White
+COAT_CREAM,Cream
+COAT_BROWN,Brown
+PATTERN_SOLID,Solid
+PATTERN_TABBY,Tabby
+PATTERN_TUXEDO,Tuxedo
+PATTERN_SPOTTED,Spotted
+PERS_PLAYFUL,Playful
+PERS_CALM,Calm
+PERS_CURIOUS,Curious
+PERS_LAZY,Lazy
+MOOD_SLEEPING,Sleeping
+MOOD_SICK,"Unwell, needs care"
+MOOD_HAPPY,Very happy
+MOOD_OK,Doing fine
+MOOD_HUNGRY,Hungry
+MOOD_THIRSTY,Thirsty
+MOOD_LONELY,Wants some love
+MOOD_BORED,Bored
+MOOD_TIRED,Sleepy
+MOOD_DIRTY,Wants a bath
+SAY_HERE,Meow! I'm here!
+SAY_YUMMY,"Mmm, that was yummy!"
+SAY_DRANK,No longer thirsty.
+SAY_WOKE,%s woke up!
+SAY_SLEEPY,%s is going to sleep...
+SAY_HUNGRY,%s is hungry. Could you give me some food?
+SAY_THIRSTY,%s is thirsty.
+SAY_LONELY,%s wants a cuddle.
+SAY_BORED,%s wants to play!
+SAY_BELLY,Oops! Not a fan of belly rubs :)
+SAY_PURR,%s is purring...
+SAY_GOOD_MORNING,Good morning! %s was waiting for you.
+SAY_MISSED_YOU,%s missed you!
+SAY_HELLO,Hi! I'm %s.
+SAY_COMING,%s is coming to you!
+AR_UNSUPPORTED,This device doesn't support AR. Switched to 3D room.
+AR_STARTING,Starting the camera...
+AR_NEEDS_INSTALL,AR needs Google Play Services for AR. Please install it.
+AR_NO_PERMISSION,Camera permission is needed. Please allow it in Settings.
+AR_PAUSED,AR paused.
+AR_FAILED,AR could not start. Try the 3D room.
+AR_LOW_LIGHT,It's too dark. Turn on a light.
+AR_TOO_FAST,Move the phone more slowly.
+AR_NO_FEATURES,I need a clearer view of the floor. Aim at a textured surface.
+AR_SCAN,Point the phone at the floor and slowly move it around.
+AR_TAP_FLOOR,Floor found! Tap the floor to place your friend.
+BTN_ROOM_3D,3D Room
+BTN_AR,Real Home (AR)
+BTN_FOOD,Food
+BTN_WATER,Water
+BTN_COME,Come Here
+FOOD_BASIC,Dry Food
+FOOD_FISH,Fish
+FOOD_CHICKEN,Chicken
+LEVEL,Level
+GOLD,gold
+LEVEL_UP,%s reached level %d!
+PLACE_PET_FIRST,Place your friend on the floor first.
+ARROW_LEFT,%s is to your left!
+ARROW_RIGHT,%s is to your right!
+ARROW_BEHIND,%s is behind you!
+ARROW_DOWN,%s is down there!

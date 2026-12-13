@@ -1,0 +1,90 @@
+keys,tr
+MENU_TAGLINE,"Sanal dostun, gerçek evinde yaşıyor"
+MENU_CONTINUE,Devam et · %s
+MENU_NEW_FRIEND,Yeni Bir Dost Edin
+MENU_NEW_FRIEND_DESC,"Bir kedi sahiplen, adını koy, ona bak ve bağ kur."
+MENU_MEMORY,Dostumun Hatırası
+MENU_MEMORY_DESC,Kaybettiğin dostunun anısını dijital olarak yaşat.
+MEMORY_COMING,"Bu bölüm geliştirme planında 8. aşamada eklenecek.
+
+Burada kaybettiğin dostunun fotoğraflarını yükleyip ona benzeyen bir 3D hatıra oluşturabileceksin. Bu bir anı deneyimidir: dostunun geri döndüğü ya da bilincinin yeniden oluşturulduğu iddia edilmez. Fotoğrafların yalnızca senin kontrolünde olacak ve istediğin an silinebilecek."
+SOUND_ON,Ses: Açık
+SOUND_OFF,Ses: Kapalı
+PROTOTYPE,ilk prototip
+OK,Tamam
+BACK,Geri
+ADOPT_TITLE,Yeni Dostun
+SPECIES_CAT,Kedi
+SPECIES_DOG_SOON,Köpek (yakında)
+ADOPT_NAME,Adı
+ADOPT_COLOR,Tüy rengi
+ADOPT_PATTERN,Desen
+ADOPT_PERSONALITY,Karakteri
+ADOPT_REAL_PET_NOTE,"Unutma: Sanal bir hayvana bakmak, gerçek bir hayvanın bakımının yerini tutmaz. Gerçek hayvanlar her gün emek ve sevgi ister."
+ADOPT_GO,Sahiplen
+COAT_ORANGE,Turuncu
+COAT_GREY,Gri
+COAT_BLACK,Siyah
+COAT_WHITE,Beyaz
+COAT_CREAM,Krem
+COAT_BROWN,Kahverengi
+PATTERN_SOLID,Düz
+PATTERN_TABBY,Tekir
+PATTERN_TUXEDO,Smokin
+PATTERN_SPOTTED,Benekli
+PERS_PLAYFUL,Oyuncu
+PERS_CALM,Sakin
+PERS_CURIOUS,Meraklı
+PERS_LAZY,Tembel
+MOOD_SLEEPING,Uyuyor
+MOOD_SICK,"Hasta, bakım istiyor"
+MOOD_HAPPY,Çok mutlu
+MOOD_OK,Keyfi yerinde
+MOOD_HUNGRY,Acıktı
+MOOD_THIRSTY,Susadı
+MOOD_LONELY,Sevilmek istiyor
+MOOD_BORED,Canı sıkılıyor
+MOOD_TIRED,Uykusu var
+MOOD_DIRTY,Yıkanmak istiyor
+SAY_HERE,Miyav! Geldim!
+SAY_YUMMY,"Mmm, çok lezzetliydi!"
+SAY_DRANK,Susuzluğum geçti.
+SAY_WOKE,%s uyandı!
+SAY_SLEEPY,%s uyumaya gidiyor...
+SAY_HUNGRY,%s acıktı. Bana mama verir misin?
+SAY_THIRSTY,%s susadı.
+SAY_LONELY,%s sevilmek istiyor.
+SAY_BORED,%s oyun oynamak istiyor!
+SAY_BELLY,Hop! Karnını pek sevmiyor :)
+SAY_PURR,%s mırlıyor...
+SAY_GOOD_MORNING,Günaydın! %s seni bekliyordu.
+SAY_MISSED_YOU,%s seni özlemiş!
+SAY_HELLO,Merhaba! Ben %s.
+SAY_COMING,%s yanına geliyor!
+AR_UNSUPPORTED,Bu cihaz AR desteklemiyor. 3D oda moduna geçildi.
+AR_STARTING,Kamera açılıyor...
+AR_NEEDS_INSTALL,AR için Google Play AR Hizmetleri gerekiyor. Lütfen yükleyin.
+AR_NO_PERMISSION,Kamera izni gerekli. Ayarlardan kamera iznini açın.
+AR_PAUSED,AR duraklatıldı.
+AR_FAILED,AR başlatılamadı. 3D odayı deneyin.
+AR_LOW_LIGHT,Ortam çok karanlık. Işığı açın.
+AR_TOO_FAST,Telefonu daha yavaş hareket ettirin.
+AR_NO_FEATURES,Zemini daha net görmem gerek. Desenli bir zemine doğru tutun.
+AR_SCAN,Telefonu zemine doğru tutup yavaşça sağa sola gezdirin.
+AR_TAP_FLOOR,Zemin bulundu! Dostunu yerleştirmek için zemine dokun.
+BTN_ROOM_3D,3D Oda
+BTN_AR,Gerçek Ev (AR)
+BTN_FOOD,Mama
+BTN_WATER,Su
+BTN_COME,Yanıma Gel
+FOOD_BASIC,Kuru Mama
+FOOD_FISH,Balıklı
+FOOD_CHICKEN,Tavuklu
+LEVEL,Seviye
+GOLD,altın
+LEVEL_UP,%s %d. seviyeye ulaştı!
+PLACE_PET_FIRST,Önce dostunu zemine yerleştir.
+ARROW_LEFT,%s solunda!
+ARROW_RIGHT,%s sağında!
+ARROW_BEHIND,%s arkanda!
+ARROW_DOWN,%s aşağıda!
