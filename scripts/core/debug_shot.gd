@@ -17,6 +17,7 @@ func _ready() -> void:
 	match _name:
 		"menu": _plan = [[60, "save"]]
 		"adopt": _plan = [[5, "scene:res://scenes/adopt.tscn"], [70, "save"]]
+		"ar2": _plan = [[2, "adopt"], [8, "scene:res://scenes/pet_home.tscn"], [90, "place"], [150, "play"], [175, "save"], [330, "save2"], [340, "toilet"], [420, "save3"], [800, "save4"]]
 		"poses": _plan = [[3, "poses"], [90, "save"]]
 		"breeds": _plan = [[3, "breeds"], [100, "save"]]
 		"ar": _plan = [[2, "adopt"], [8, "scene:res://scenes/pet_home.tscn"], [80, "save"], [90, "place"], [200, "save2"], [210, "feed"], [470, "save3"], [480, "pet"], [560, "save4"]]
@@ -97,10 +98,10 @@ func _do(what: String) -> void:
 		fl.mesh.size = Vector2(6, 6)
 		root.add_child(fl)
 		var i := 0
-		for pose in ["stand", "sit", "eat", "lie", "swat", "walk"]:
-			var c := AnimalBody.new()
+		for pose in ["stand", "sit", "lie", "stand", "sit", "lie"]:
+			var c := AnimalBody.new().setup("cat_ginger" if i < 3 else "dog_shepherd")
 			root.add_child(c)
-			c.position = Vector3((i % 3) * 0.6 - 0.6, 0, (i / 3) * 0.6 - 0.3)
+			c.position = Vector3((i % 3) * 0.75 - 0.75, 0, (i / 3) * 0.9 - 0.6)
 			c.rotation.y = 0.6
 			match pose:
 				"sit": c.sit = 1.0
@@ -130,6 +131,16 @@ func _do(what: String) -> void:
 		Input.parse_input_event(up)
 		await get_tree().create_timer(0.2).timeout
 		print("PLACE ", st.is_ready())
+	elif what == "play":
+		var home := get_tree().current_scene
+		home.call("_play")
+		home.call("_throw_ball", Vector2(60, -500), 0.25)
+	elif what == "toilet":
+		var home := get_tree().current_scene
+		var pet = home.get("pet")
+		home.call("_place_toilet_at", pet.position + Vector3(0.5, 0, 0.3))
+		pet.data.needs["toilet"] = 10.0
+		pet.call("start_toilet")
 	elif what == "feed":
 		var home := get_tree().current_scene
 		home.call("_place_bowl", "food_fish")
@@ -154,5 +165,5 @@ func _do(what: String) -> void:
 		var img := get_viewport().get_texture().get_image()
 		img.save_png("user://shot_%s%s.png" % [_name, what.substr(4)])
 		print("SHOT saved ", _name, what.substr(4))
-		if (what == "save" and _name != "ar") or what == "save4":
+		if (what == "save" and not _name.begins_with("ar")) or what == "save4":
 			get_tree().quit()

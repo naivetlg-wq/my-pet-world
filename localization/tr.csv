@@ -88,6 +88,38 @@ BREED_DOG_GOLDEN,Golden
 BREED_BIRD_BUDGIE,Muhabbet Kuşu
 BREED_BIRD_CANARY,Kanarya
 BREED_BIRD_COCKATIEL,Sultan Papağanı
+BREED_CAT_ANGORA,Ankara Kedisi
+BREED_DOG_HUSKY,Husky
+BREED_DOG_LABRADOR,Labrador
+BREED_DOG_AKBAS,Akbaş
+BREED_DOG_BEAGLE,Beagle
+BREED_DOG_DALMATIAN,Dalmaçyalı
+BREED_DOG_POMERANIAN,Pomeranian
+BREED_BIRD_BUDGIE_BLUE,Mavi Muhabbet Kuşu
+BREED_BIRD_LOVEBIRD,Cennet Papağanı
+BREED_BIRD_GREY,Jako Papağanı
+BREED_BIRD_COCKATOO,Kakadu
+BREED_BIRD_MACAW,Ara Papağanı
+BTN_PLAY,Oyna
+BTN_TOILET,Tuvalet
+PLAY_HINT,Topu parmağınla kaydırıp fırlat!
+TOILET_PLACE_HINT,Tuvalet yerini koymak istediğin zemine dokun.
+TOILET_PLACED,Tuvalet yeri hazır. %s tuvaleti gelince oraya gidecek.
+SAY_TOILET,"%s tuvalete gidiyor! Peşinden git, nereye gidecek bak."
+SAY_TOILET_DONE,Oh be! Rahatladım.
+MESS_CLEAN_HINT,Temizlemek için üstüne dokun.
+CLEANED,Tertemiz! Aferin.
+SAY_FETCH,Topu getirdim! Bir daha at!
+NOTIF_HUNGRY,%s acıktı
+NOTIF_HUNGRY_BODY,Bana mama verir misin?
+NOTIF_TOILET,%s tuvalete gitmek istiyor
+NOTIF_TOILET_BODY,"Gel, peşimden gel!"
+NOTIF_MISS,%s seni özledi
+NOTIF_MISS_BODY,Biraz sevilmek istiyorum.
+NOTIF_MORNING,%s uyandı!
+NOTIF_MORNING_BODY,"Günaydın, seni bekliyorum."
+NOTIF_THIRSTY,%s susadı
+NOTIF_THIRSTY_BODY,Kabımda su kalmadı.
 AR_ONLY_DEVICE,Bu oyun telefonun gerçek kamerasıyla çalışır. Lütfen Android telefon veya tablette açın.
 BTN_FOOD,Mama
 BTN_WATER,Su

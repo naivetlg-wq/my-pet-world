@@ -1,9 +1,13 @@
 extends Control
-## Başlangıç ekranı: hayvan türü (kedi / köpek / kuş) ve ırk seçimi, isim, karakter.
-## Kayıtlı dost varsa en üstte "devam et" düğmesi çıkar.
+## Başlangıç ekranı: tür (kedi / köpek / kuş) kartları, ırkları kaydırarak gezme, 3D önizleme,
+## isim ve karakter. Kayıtlı dost varsa en üstte "devam et" kartı çıkar.
 
 const PERSONALITIES := [["playful", "PERS_PLAYFUL"], ["calm", "PERS_CALM"], ["curious", "PERS_CURIOUS"], ["lazy", "PERS_LAZY"]]
-const SPECIES_KEYS := {"cat": "SPECIES_CAT", "dog": "SPECIES_DOG", "bird": "SPECIES_BIRD"}
+const SPECIES := {
+	"cat": {"key": "SPECIES_CAT", "icon": "res://assets/ui/cat.png", "color": Color(1.0, 0.6, 0.38)},
+	"dog": {"key": "SPECIES_DOG", "icon": "res://assets/ui/dog.png", "color": Color(0.42, 0.66, 0.95)},
+	"bird": {"key": "SPECIES_BIRD", "icon": "res://assets/ui/bird.png", "color": Color(0.45, 0.78, 0.45)},
+}
 
 var _species := "cat"
 var _breed := "cat_tabby"
@@ -12,15 +16,17 @@ var _name_edited := false
 var _preview: PetPreview
 var _name: LineEdit
 var _species_row: HBoxContainer
-var _breed_grid: GridContainer
 var _pers_row: GridContainer
 var _breed_label: Label
+var _dots: HBoxContainer
 
 
 func _ready() -> void:
 	theme = UiKit.theme()
-	var bg := ColorRect.new()
-	bg.color = UiKit.BG
+	var bg := TextureRect.new()
+	bg.texture = load("res://assets/ui/bg.png")
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var ins := UiKit.safe_insets(self)
@@ -29,20 +35,38 @@ func _ready() -> void:
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(scroll)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
+	v.add_theme_constant_override("separation", 16)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var m := UiKit.margin(v, 30, 24 + int(ins.y), 30, 40 + int(ins.w))
+	var m := UiKit.margin(v, 28, 20 + int(ins.y), 28, 36 + int(ins.w))
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(m)
 
-	v.add_child(UiKit.label("My Pet World", 52, UiKit.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
+	# Başlık
+	var head := HBoxContainer.new()
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_theme_constant_override("separation", 14)
+	var logo := UiKit.icon("res://assets/icons/icon_192.png", 84)
+	head.add_child(logo)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", -6)
+	var title := UiKit.label("My Pet World", 50, Color(0.85, 0.38, 0.22))
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.add_theme_constant_override("outline_size", 10)
+	title.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.9))
+	tv.add_child(title)
+	var tag := UiKit.label(tr("MENU_TAGLINE"), 21, Color(0.45, 0.35, 0.3))
+	tag.custom_minimum_size.x = 440
+	tv.add_child(tag)
+	head.add_child(tv)
+	v.add_child(head)
+
 	var pet := GameState.active_pet()
 	if pet:
-		var cont := UiKit.button(tr("MENU_CONTINUE") % pet.pet_name, UiKit.GREEN, 32)
-		cont.custom_minimum_size.y = 96
+		var cont := UiKit.button("▶  " + tr("MENU_CONTINUE") % pet.pet_name, UiKit.GREEN, 30)
+		cont.custom_minimum_size.y = 92
 		cont.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/pet_home.tscn"))
 		v.add_child(cont)
-		v.add_child(UiKit.label(tr("OR_NEW_FRIEND"), 24, UiKit.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+		v.add_child(UiKit.label(tr("OR_NEW_FRIEND"), 23, UiKit.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 	else:
 		v.add_child(UiKit.label(tr("CHOOSE_FRIEND"), 30, UiKit.INK, HORIZONTAL_ALIGNMENT_CENTER))
 
@@ -50,45 +74,89 @@ func _ready() -> void:
 	_species_row.add_theme_constant_override("separation", 12)
 	v.add_child(_species_row)
 
+	# Önizleme kartı: platform + 3D hayvan + oklar
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UiKit.box(Color(1, 1, 1, 0.55), 36, 8))
+	var stack := Control.new()
+	stack.custom_minimum_size = Vector2(0, 430)
+	card.add_child(stack)
+	var plat := TextureRect.new()
+	plat.texture = load("res://assets/ui/platform.png")
+	plat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	plat.stretch_mode = TextureRect.STRETCH_SCALE
+	plat.anchor_left = 0.05
+	plat.anchor_right = 0.95
+	plat.anchor_top = 0.68
+	plat.anchor_bottom = 0.98
+	plat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(plat)
 	_preview = PetPreview.new()
-	_preview.custom_minimum_size = Vector2(0, 400)
-	v.add_child(_preview)
-	_breed_label = UiKit.label("", 30, UiKit.ACCENT, HORIZONTAL_ALIGNMENT_CENTER)
+	_preview.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stack.add_child(_preview)
+	for side in [-1, 1]:
+		var a := UiKit.button("‹" if side < 0 else "›", Color(1, 1, 1, 0.85), 46)
+		a.add_theme_color_override("font_color", UiKit.ACCENT)
+		a.add_theme_color_override("font_pressed_color", UiKit.ACCENT)
+		a.add_theme_color_override("font_hover_color", UiKit.ACCENT)
+		a.custom_minimum_size = Vector2(70, 90)
+		a.anchor_top = 0.42
+		a.anchor_bottom = 0.42
+		if side < 0:
+			a.anchor_left = 0.0
+			a.anchor_right = 0.0
+			a.offset_left = 6
+		else:
+			a.anchor_left = 1.0
+			a.anchor_right = 1.0
+			a.offset_left = -76
+		a.pressed.connect(func() -> void: _cycle(side))
+		stack.add_child(a)
+	v.add_child(card)
+
+	_breed_label = UiKit.label("", 34, Color(0.85, 0.38, 0.22), HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(_breed_label)
+	_dots = HBoxContainer.new()
+	_dots.alignment = BoxContainer.ALIGNMENT_CENTER
+	_dots.add_theme_constant_override("separation", 8)
+	v.add_child(_dots)
 
-	_breed_grid = GridContainer.new()
-	_breed_grid.columns = 2
-	_breed_grid.add_theme_constant_override("h_separation", 10)
-	_breed_grid.add_theme_constant_override("v_separation", 10)
-	v.add_child(_breed_grid)
-
-	v.add_child(UiKit.label(tr("ADOPT_NAME"), 26))
+	# İsim + karakter kartı
+	var form := PanelContainer.new()
+	form.add_theme_stylebox_override("panel", UiKit.box(Color(1, 1, 1, 0.88), 30, 18))
+	var fv := VBoxContainer.new()
+	fv.add_theme_constant_override("separation", 12)
+	form.add_child(fv)
+	fv.add_child(UiKit.label(tr("ADOPT_NAME"), 24, UiKit.MUTED))
 	_name = LineEdit.new()
 	_name.max_length = 16
 	_name.select_all_on_focus = true
+	_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.text_changed.connect(func(_t: String) -> void: _name_edited = true)
-	v.add_child(_name)
-
-	v.add_child(UiKit.label(tr("ADOPT_PERSONALITY"), 26))
+	fv.add_child(_name)
+	fv.add_child(UiKit.label(tr("ADOPT_PERSONALITY"), 24, UiKit.MUTED))
 	_pers_row = GridContainer.new()
-	_pers_row.columns = 2
-	_pers_row.add_theme_constant_override("h_separation", 10)
-	_pers_row.add_theme_constant_override("v_separation", 10)
-	v.add_child(_pers_row)
+	_pers_row.columns = 4
+	_pers_row.add_theme_constant_override("h_separation", 8)
+	fv.add_child(_pers_row)
+	v.add_child(form)
 
-	v.add_child(UiKit.label(tr("ADOPT_REAL_PET_NOTE"), 21, UiKit.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
-	var go := UiKit.button(tr("ADOPT_GO"), UiKit.ACCENT, 34)
-	go.custom_minimum_size.y = 100
+	var go := UiKit.button("🐾  " + tr("ADOPT_GO"), Color(0.95, 0.45, 0.28), 34)
+	go.text = tr("ADOPT_GO")
+	go.icon = load("res://assets/icons/paw.png")
+	go.expand_icon = true
+	go.add_theme_constant_override("icon_max_width", 44)
+	go.custom_minimum_size.y = 108
 	go.pressed.connect(_adopt)
 	v.add_child(go)
+	v.add_child(UiKit.label(tr("ADOPT_REAL_PET_NOTE"), 19, Color(0.5, 0.42, 0.38), HORIZONTAL_ALIGNMENT_CENTER))
 
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
-	var mem := UiKit.button(tr("MENU_MEMORY"), Color(0.6, 0.52, 0.85), 22)
+	var mem := UiKit.button(tr("MENU_MEMORY"), Color(0.6, 0.52, 0.85), 21)
 	mem.pressed.connect(func() -> void: UiKit.popup(self, tr("MENU_MEMORY"), tr("MEMORY_COMING")))
 	row.add_child(mem)
-	var lang := UiKit.button("Türkçe" if I18n.current() == "tr" else "English", UiKit.MUTED, 22)
+	var lang := UiKit.button("Türkçe" if I18n.current() == "tr" else "English", UiKit.MUTED, 21)
 	lang.pressed.connect(func() -> void:
 		I18n.set_locale("en" if I18n.current() == "tr" else "tr")
 		GameState.save_game()
@@ -98,41 +166,59 @@ func _ready() -> void:
 	_refresh()
 
 
+func _cycle(dir: int) -> void:
+	var list: Array = Breeds.of_species(_species)
+	var i: int = list.find(_breed)
+	_breed = list[(i + dir + list.size()) % list.size()]
+	Sfx.play("pop", -10.0)
+	_refresh()
+
+
+func _species_card(sp: String) -> Button:
+	var info: Dictionary = SPECIES[sp]
+	var sel := sp == _species
+	var col: Color = info.color
+	var b := Button.new()
+	b.text = tr(info.key)
+	b.icon = load(info.icon)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.add_theme_constant_override("icon_max_width", 64)
+	b.add_theme_font_size_override("font_size", 26)
+	var sb := UiKit.box(col if sel else col.lerp(Color(0.85, 0.82, 0.8), 0.55), 28, 10, Color.WHITE if sel else Color(0, 0, 0, 0))
+	if sel:
+		sb.set_border_width_all(5)
+		sb.shadow_size = 12
+	for st in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(st, sb)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y = 128
+	b.pressed.connect(func() -> void:
+		Sfx.play("pop", -10.0)
+		_species = sp
+		_breed = Breeds.of_species(sp)[0]
+		_refresh())
+	return b
+
+
 func _refresh() -> void:
 	for c in _species_row.get_children(): c.queue_free()
-	for c in _breed_grid.get_children(): c.queue_free()
 	for c in _pers_row.get_children(): c.queue_free()
+	for c in _dots.get_children(): c.queue_free()
 	for sp in Breeds.SPECIES:
-		var b := UiKit.button(tr(SPECIES_KEYS[sp]), UiKit.ACCENT if sp == _species else UiKit.MUTED, 28)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 80
-		b.pressed.connect(func() -> void:
-			_species = sp
-			_breed = Breeds.of_species(sp)[0]
-			_refresh())
-		_species_row.add_child(b)
-	for id in Breeds.of_species(_species):
-		var br: Dictionary = Breeds.LIST[id]
-		var b := UiKit.button(tr(br.key), UiKit.GREEN if id == _breed else Color(0.78, 0.72, 0.66), 23)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 76
-		# Renk örneği
-		var img := Image.create(48, 48, false, Image.FORMAT_RGBA8)
-		img.fill(br.main)
-		img.fill_rect(Rect2i(0, 30, 48, 18), br.light if br.light_amt > 0.5 else br.main)
-		if br.points_amt > 0.5:
-			img.fill_rect(Rect2i(30, 0, 18, 18), br.points)
-		if br.dark_amt > 0.5:
-			img.fill_rect(Rect2i(0, 0, 48, 12), br.dark)
-		b.icon = ImageTexture.create_from_image(img)
-		b.pressed.connect(func() -> void:
-			_breed = id
-			_refresh())
-		_breed_grid.add_child(b)
+		_species_row.add_child(_species_card(sp))
+	var list: Array = Breeds.of_species(_species)
+	for id in list:
+		var d := Panel.new()
+		var on: bool = id == _breed
+		d.custom_minimum_size = Vector2(26 if on else 12, 12)
+		d.add_theme_stylebox_override("panel", UiKit.box(UiKit.ACCENT if on else Color(0.8, 0.74, 0.7), 6, 0))
+		_dots.add_child(d)
 	for i in PERSONALITIES.size():
-		var b := UiKit.button(tr(PERSONALITIES[i][1]), UiKit.ACCENT2 if i == _pers else UiKit.MUTED, 24)
+		var b := UiKit.button(tr(PERSONALITIES[i][1]), UiKit.ACCENT2 if i == _pers else Color(0.78, 0.74, 0.7), 21)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 68
+		b.custom_minimum_size.y = 64
 		b.pressed.connect(func() -> void:
 			_pers = i
 			_refresh())

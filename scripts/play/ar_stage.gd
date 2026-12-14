@@ -253,12 +253,12 @@ func world_to_screen(p: Vector3) -> Vector2:
 	return ar.get_global_transform_with_canvas() * v
 
 
-func viewer_floor_point() -> Vector3:
+func viewer_floor_point(dist := 0.6) -> Vector3:
 	var c := pet_space.to_local(ar.camera.global_position)
 	var f := pet_space.global_basis.inverse() * (-ar.camera.global_basis.z)
 	f.y = 0.0
 	f = f.normalized() if f.length() > 0.01 else Vector3.FORWARD
-	return Vector3(c.x, 0, c.z) + f * 0.5
+	return Vector3(c.x, 0, c.z) + f * dist
 
 
 func is_ready() -> bool:
@@ -267,4 +267,4 @@ func is_ready() -> bool:
 
 ## Dolaşma alanı: şimdilik yerleştirilen noktanın çevresi. (Aşama 3: oyuncunun tanımladığı ev alanı)
 func area() -> Array:
-	return [Vector3.ZERO, 0.8]
+	return [Vector3.ZERO, 1.2]

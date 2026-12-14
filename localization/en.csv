@@ -88,6 +88,38 @@ BREED_DOG_GOLDEN,Golden Retriever
 BREED_BIRD_BUDGIE,Budgie
 BREED_BIRD_CANARY,Canary
 BREED_BIRD_COCKATIEL,Cockatiel
+BREED_CAT_ANGORA,Turkish Angora
+BREED_DOG_HUSKY,Siberian Husky
+BREED_DOG_LABRADOR,Labrador
+BREED_DOG_AKBAS,Akbash
+BREED_DOG_BEAGLE,Beagle
+BREED_DOG_DALMATIAN,Dalmatian
+BREED_DOG_POMERANIAN,Pomeranian
+BREED_BIRD_BUDGIE_BLUE,Blue Budgie
+BREED_BIRD_LOVEBIRD,Lovebird
+BREED_BIRD_GREY,African Grey
+BREED_BIRD_COCKATOO,Cockatoo
+BREED_BIRD_MACAW,Macaw
+BTN_PLAY,Play
+BTN_TOILET,Toilet
+PLAY_HINT,Swipe to throw the ball!
+TOILET_PLACE_HINT,Tap the floor where the toilet should go.
+TOILET_PLACED,Toilet is ready. %s will go there when needed.
+SAY_TOILET,%s needs the toilet! Follow and see where it goes.
+SAY_TOILET_DONE,Phew! Much better.
+MESS_CLEAN_HINT,Tap it to clean up.
+CLEANED,All clean! Well done.
+SAY_FETCH,I brought the ball! Throw it again!
+NOTIF_HUNGRY,%s is hungry
+NOTIF_HUNGRY_BODY,Could you feed me?
+NOTIF_TOILET,%s needs the toilet
+NOTIF_TOILET_BODY,"Come, follow me!"
+NOTIF_MISS,%s misses you
+NOTIF_MISS_BODY,I'd love a cuddle.
+NOTIF_MORNING,%s woke up!
+NOTIF_MORNING_BODY,"Good morning, I'm waiting for you."
+NOTIF_THIRSTY,%s is thirsty
+NOTIF_THIRSTY_BODY,My water bowl is empty.
 AR_ONLY_DEVICE,This game uses your phone's real camera. Please open it on an Android phone or tablet.
 BTN_FOOD,Food
 BTN_WATER,Water

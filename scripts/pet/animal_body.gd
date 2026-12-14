@@ -47,6 +47,9 @@ var _fur: ShaderMaterial
 var _look := Vector2.ZERO
 var _s := 1.0           # gövde yüksekliğine göre ölçek (dörtayaklılarda)
 var _tilt := 0.0        # kuşun kafa eğmesi
+var sniff := 0.0        # yeri koklama (kafa aşağı)
+var run := 0.0          # koşu (top kovalarken)
+var _moved := 0.0
 var _next_tilt := 2.0
 
 
@@ -76,7 +79,13 @@ func _ready() -> void:
 	if species == "bird":
 		var crest := model.find_child("Crest", true, false) as Node3D
 		if crest:
-			crest.visible = breed.get("key", "") == "BREED_BIRD_COCKATIEL"
+			crest.visible = breed.get("crest", false)
+			if crest.visible:
+				for mi in crest.find_children("*", "MeshInstance3D", true, false) + ([crest] if crest is MeshInstance3D else []):
+					var cm := StandardMaterial3D.new()
+					cm.albedo_color = breed.get("crest_color", breed.light)
+					cm.roughness = 0.6
+					(mi as MeshInstance3D).material_override = cm
 	if species == "dog":
 		var up: bool = breed.get("ears", "up") == "up"
 		(_nodes.EarsUp as Node3D).visible = up
@@ -103,6 +112,12 @@ func _setup_materials(model: Node3D) -> void:
 		if van:
 			var colored := m.name.begins_with("Tail") or m.name == "Head"
 			m.set_instance_shader_parameter("points_mul", 1.0 if colored else 0.0)
+		if breed.get("tail_red", false) and m.name.begins_with("Tail"):
+			var tm := _fur.duplicate() as ShaderMaterial
+			tm.set_shader_parameter("main_color", breed.points)
+			tm.set_shader_parameter("dark_color", breed.points)
+			tm.set_shader_parameter("light_amt", 0.0)
+			m.material_override = tm
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		for s in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(s)
@@ -170,6 +185,11 @@ func _blinking(delta: float) -> void:
 	(_nodes.Eyes as Node3D).transform = Transform3D(et.basis.scaled(Vector3(1, maxf(0.08, 1.0 - closed), 1)), et.origin)
 
 
+## Denetleyici her karede yürünen mesafeyi bildirir: bacaklar zemine göre kaymadan adım atar.
+func advance(dist: float) -> void:
+	_moved += dist
+
+
 # ---------------------------------------------------------------- Kedi / köpek
 func _animate_quadruped(delta: float) -> void:
 	var w: float = _cur.walk
@@ -179,21 +199,37 @@ func _animate_quadruped(delta: float) -> void:
 	var hp: float = _cur.happy
 	var s := _s
 	var dog := species == "dog"
-	_phase += delta * (9.0 if not dog else 7.5) * walk_speed * (0.3 + w)
+	var sn: float = lerpf(_cur.get("sniff", 0.0), sniff, clampf(6.0 * delta, 0, 1))
+	_cur["sniff"] = sn
+	var rn: float = lerpf(_cur.get("run", 0.0), run, clampf(4.0 * delta, 0, 1))
+	_cur["run"] = rn
+	# Adım fazı yürünen mesafeden: ayak kaymaz. Koşarken adım uzar.
+	var stride := 0.15 * s * (1.0 + rn * 0.8)
+	_phase += _moved / stride * PI
+	_moved = 0.0
+	if w < 0.05:
+		_phase = lerpf(_phase, roundf(_phase / PI) * PI, clampf(delta * 3.0, 0, 1))   # durunca bacaklar toplanır
 
 	var body: Node3D = _nodes.Body
 	var bt: Transform3D = _rest.Body
-	var breathe := 1.0 + sin(_t * (2.2 + hp * 1.5 + (2.5 if dog and hp > 0.3 else 0.0))) * (0.012 + li * 0.01)
-	var bob := absf(sin(_phase)) * 0.008 * s * w
-	var pitch := -st * 0.55 + ea * 0.16
-	body.transform = Transform3D(Basis.from_euler(Vector3(pitch, 0, 0)).scaled(Vector3(breathe, breathe, 1.0)),
-		bt.origin + Vector3(0, -li * 0.085 * s - st * 0.035 * s + bob, st * 0.03 * s))
+	var breathe := 1.0 + sin(_t * (2.2 + hp * 1.5 + (2.5 if dog and hp > 0.3 else 0.0))) * (0.01 + li * 0.01)
+	var bob := absf(sin(_phase)) * 0.01 * s * w * (1.0 + rn)
+	var roll := sin(_phase) * 0.035 * w
+	# Oturma: gövde kalça ekseni etrafında kalkar (gerçek kedi/köpek gibi arka taraf yerde kalır)
+	var pitch := -st * 0.62 + ea * 0.16 + sn * 0.12 + rn * 0.04 * sin(_phase * 2.0)
+	var basis := Basis.from_euler(Vector3(pitch, 0, roll)).scaled(Vector3(breathe, breathe, 1.0))
+	var hip := Vector3(0, -0.05 * s, -0.12 * s)
+	var origin := bt.origin + hip - basis * hip
+	origin += Vector3(0, -li * 0.085 * s - st * 0.045 * s + bob, 0)
+	body.transform = Transform3D(basis, origin)
 
-	var swing := sin(_phase) * (0.55 if not dog else 0.45) * w
-	_rot("LegFL", Vector3(swing + st * 0.55 - ea * 0.16 - li * 1.35, 0, 0))
-	_rot("LegBR", Vector3(swing - st * 0.75 + li * 1.25, 0, 0))
-	_rot("LegFR", Vector3(-swing + st * 0.55 - ea * 0.16 - li * 1.35 - _cur.swat * 1.5, 0, _cur.swat * 0.3))
-	_rot("LegBL", Vector3(-swing - st * 0.75 + li * 1.25, 0, 0))
+	var swing := sin(_phase) * (0.5 + rn * 0.35) * w
+	var lift := maxf(0.0, cos(_phase)) * 0.25 * w      # öne giden bacak hafif bükülür
+	var front_sit := -pitch * st                        # ön bacaklar dik kalır
+	_rot("LegFL", Vector3(swing + front_sit - ea * 0.16 - sn * 0.12 - li * 1.35 - lift * 0.3, 0, 0))
+	_rot("LegFR", Vector3(-swing + front_sit - ea * 0.16 - sn * 0.12 - li * 1.35 - _cur.swat * 1.5, 0, _cur.swat * 0.3))
+	_rot("LegBR", Vector3(swing * 0.9 - st * 0.85 - li * 1.4, 0, -st * 0.12))
+	_rot("LegBL", Vector3(-swing * 0.9 - st * 0.85 - li * 1.4, 0, st * 0.12))
 
 	var want := Vector2.ZERO
 	if look_target != null and ea < 0.3 and li < 0.5:
@@ -201,7 +237,7 @@ func _animate_quadruped(delta: float) -> void:
 		var local: Vector3 = global_transform.affine_inverse().basis * ((look_target as Vector3) - head_pos)
 		want = Vector2(clampf(atan2(local.x, local.z), -0.9, 0.9), clampf(atan2(-local.y, Vector2(local.x, local.z).length()), -0.5, 0.4))
 	_look = _look.lerp(want, clampf(delta * 4.0, 0.0, 1.0))
-	var head_pitch := _look.y - pitch * 0.8 + ea * (0.75 + sin(_t * 9.0) * 0.08) + li * 0.3 + sin(_phase * 2.0) * 0.02 * w
+	var head_pitch := _look.y - pitch * 0.9 + ea * (0.75 + sin(_t * 9.0) * 0.08) + sn * (0.6 + sin(_t * 7.0) * 0.06) + li * 0.3 + sin(_phase * 2.0) * 0.025 * w
 	var head_yaw := _look.x * (1.0 - li) + li * 0.5
 	var head_roll := hp * sin(_t * 1.3) * (0.12 if not dog else 0.06) + li * 0.25
 	var ht: Transform3D = _rest.Head
@@ -248,7 +284,11 @@ func _animate_bird(delta: float) -> void:
 	var li: float = _cur.lie
 	var ea: float = _cur.eat
 	var hp: float = _cur.happy
-	_phase += delta * 11.0 * walk_speed * (0.3 + w)
+	_phase += _moved / 0.035 * PI
+	_moved = 0.0
+	if w < 0.05:
+		_phase = lerpf(_phase, roundf(_phase / PI) * PI, clampf(delta * 6.0, 0, 1))
+	ea = maxf(ea, sniff * 0.8)
 	# Zıplayarak yürür
 	var hop := absf(sin(_phase)) * 0.014 * w
 	var fluff := 1.0 + li * 0.12 + hp * 0.05 + sin(_t * 3.0) * 0.01
@@ -323,3 +363,15 @@ func center_position() -> Vector3:
 ## Hayvan boyu (kalp/balon yüksekliği için)
 func height() -> float:
 	return {"cat": 0.3, "dog": 0.7, "bird": 0.12}[species] * scale.y
+
+
+## Topu taşıyacağı ağız (baş parçası) ve oradaki konum
+func mouth_node() -> Node3D:
+	return _nodes.Head
+
+
+func mouth_offset() -> Vector3:
+	match species:
+		"dog": return Vector3(0, -0.05, 0.19)
+		"bird": return Vector3(0, -0.005, 0.035)
+	return Vector3(0, -0.025, 0.095)

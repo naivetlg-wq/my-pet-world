@@ -3,11 +3,11 @@ extends RefCounted
 ## Bir evcil hayvanın kalıcı bilgileri ve ihtiyaçları.
 ## Tüm ihtiyaçlar 0-100 arasıdır: 100 = tamamen iyi, 0 = çok kötü.
 
-const NEEDS: Array[String] = ["food", "water", "energy", "clean", "fun", "love", "health"]
+const NEEDS: Array[String] = ["food", "water", "energy", "clean", "fun", "love", "health", "toilet"]
 
 ## Saatte ne kadar azalır (oyun açıkken). Oyun kapalıyken bunun %60'ı uygulanır.
 const DECAY_PER_HOUR := {
-	"food": 7.0, "water": 9.0, "energy": 6.0, "clean": 2.5, "fun": 7.0, "love": 6.0,
+	"food": 7.0, "water": 9.0, "energy": 6.0, "clean": 2.5, "fun": 7.0, "love": 6.0, "toilet": 13.0,
 }
 ## Oyun kapalıyken ihtiyaçlar bu değerin altına inmez: oyuncu cezalandırılmaz,
 ## her gün girmek zorunda kalmaz.
@@ -26,7 +26,7 @@ var created_unix: int = 0
 var level: int = 1
 var xp: int = 0
 var asleep: bool = false
-var needs := {"food": 80.0, "water": 80.0, "energy": 90.0, "clean": 90.0, "fun": 70.0, "love": 70.0, "health": 100.0}
+var needs := {"food": 80.0, "water": 80.0, "energy": 90.0, "clean": 90.0, "fun": 70.0, "love": 70.0, "health": 100.0, "toilet": 90.0}
 var last_update_unix: int = 0
 
 
@@ -95,7 +95,9 @@ func simulate(seconds: float, online: bool) -> void:
 			if asleep:
 				needs[k] = minf(100.0, needs[k] + 20.0 * hours)
 				continue
-		if asleep and k in ["food", "water", "fun", "love"]:
+		if k == "toilet" and species == "bird":
+			continue
+		if asleep and k in ["food", "water", "fun", "love", "toilet"]:
 			rate *= 0.5   # uyurken daha yavaş acıkır
 		var v: float = needs[k] - rate * hours
 		if not online:
