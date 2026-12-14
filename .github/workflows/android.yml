@@ -58,15 +58,15 @@ jobs:
 
       - name: Testler
         run: |
-          ./godot --headless --path . --import || true
+          timeout 10m ./godot --headless --path . --import || true
           ./godot --headless --path . --script res://tests/run_tests.gd
 
       - name: APK oluştur
         run: |
           set -e
-          ./godot --headless --path . --install-android-build-template
           mkdir -p build
-          ./godot --headless --path . --export-debug "Android" build/MyPetWorld.apk 2>&1 | tee export.log
+          # Şablon kurulumu tek başına çalışınca editör kapanmıyor; dışa aktarma ile birlikte verilmeli.
+          timeout 40m ./godot --headless --path . --install-android-build-template --export-debug "Android" build/MyPetWorld.apk 2>&1 | tee export.log
           ls -la build
           test -f build/MyPetWorld.apk
 
