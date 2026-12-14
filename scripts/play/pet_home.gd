@@ -32,6 +32,9 @@ var _stroke_accum := 0.0
 
 func _ready() -> void:
 	theme = UiKit.theme()
+	# Arka plandaki katmanlar dokunuşu yutmasın: yalnızca düğmeler ve üst panel dokunuş yakalar,
+	# geri kalan her dokunuş _unhandled_input'a (yerleştirme / sevme) ulaşır.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	data = GameState.active_pet()
 	if data == null:
 		# İlk açılış: varsayılan kedi (sahiplenme ekranı AR doğrulandıktan sonra bağlanacak)
@@ -48,6 +51,7 @@ func _ready() -> void:
 	stage.pet_space_ready.connect(_spawn_pet)
 	add_child(stage)
 	move_child(stage, 0)
+	_ignore_input(stage)
 	GameState.pet_changed.connect(_refresh_bars)
 	_refresh_bars()
 
@@ -411,3 +415,10 @@ func _update_arrow() -> void:
 	var where := "ARROW_LEFT" if dir.x < -0.5 else ("ARROW_RIGHT" if dir.x > 0.5 else ("ARROW_BEHIND" if cam_local.z > 0 else "ARROW_DOWN"))
 	_arrow_label.text = tr(where) % data.pet_name
 	_arrow_label.position.x = clampf(-160.0, 12.0 - _arrow.position.x, vp.x - 12.0 - _arrow.position.x - 320.0)
+
+
+func _ignore_input(n: Node) -> void:
+	if n is Control:
+		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c in n.get_children(true):
+		_ignore_input(c)

@@ -81,7 +81,19 @@ func _do(what: String) -> void:
 	elif what == "place":
 		var home := get_tree().current_scene
 		var st = home.get("stage")
-		print("PLACE ", st.handle_tap(home.get_viewport_rect().size * Vector2(0.5, 0.6)))
+		# Gerçek parmak dokunuşunu taklit et (dokunuş arayüzden geçip yerleştirmeye ulaşmalı)
+		var pos: Vector2 = home.get_viewport_rect().size * Vector2(0.5, 0.6)
+		var down := InputEventScreenTouch.new()
+		down.position = pos
+		down.pressed = true
+		Input.parse_input_event(down)
+		await get_tree().create_timer(0.1).timeout
+		var up := InputEventScreenTouch.new()
+		up.position = pos
+		up.pressed = false
+		Input.parse_input_event(up)
+		await get_tree().create_timer(0.2).timeout
+		print("PLACE ", st.is_ready())
 	elif what == "feed":
 		var home := get_tree().current_scene
 		home.call("_place_bowl", "food_fish")
