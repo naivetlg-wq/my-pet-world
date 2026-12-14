@@ -1,25 +1,20 @@
 extends Control
-## "Yeni Bir Dost Edin": tür, isim, görünüş (renk + desen) ve karakter seçimi.
+## Başlangıç ekranı: hayvan türü (kedi / köpek / kuş) ve ırk seçimi, isim, karakter.
+## Kayıtlı dost varsa en üstte "devam et" düğmesi çıkar.
 
-const COATS := [
-	["COAT_ORANGE", Color(0.88, 0.52, 0.22), Color(0.98, 0.95, 0.9)],
-	["COAT_GREY", Color(0.52, 0.53, 0.56), Color(0.95, 0.95, 0.95)],
-	["COAT_BLACK", Color(0.12, 0.11, 0.11), Color(0.97, 0.97, 0.97)],
-	["COAT_WHITE", Color(0.96, 0.95, 0.93), Color(1, 0.98, 0.96)],
-	["COAT_CREAM", Color(0.93, 0.8, 0.62), Color(0.99, 0.96, 0.9)],
-	["COAT_BROWN", Color(0.42, 0.28, 0.18), Color(0.9, 0.82, 0.7)],
-]
-const PATTERNS := ["PATTERN_SOLID", "PATTERN_TABBY", "PATTERN_TUXEDO", "PATTERN_SPOTTED"]
 const PERSONALITIES := [["playful", "PERS_PLAYFUL"], ["calm", "PERS_CALM"], ["curious", "PERS_CURIOUS"], ["lazy", "PERS_LAZY"]]
+const SPECIES_KEYS := {"cat": "SPECIES_CAT", "dog": "SPECIES_DOG", "bird": "SPECIES_BIRD"}
 
-var _coat := 0
-var _pattern := 1
+var _species := "cat"
+var _breed := "cat_tabby"
 var _pers := 0
+var _name_edited := false
 var _preview: PetPreview
 var _name: LineEdit
-var _coat_row: HBoxContainer
-var _pat_row: HBoxContainer
+var _species_row: HBoxContainer
+var _breed_grid: GridContainer
 var _pers_row: GridContainer
+var _breed_label: Label
 
 
 func _ready() -> void:
@@ -34,53 +29,46 @@ func _ready() -> void:
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(scroll)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 16)
+	v.add_theme_constant_override("separation", 14)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var m := UiKit.margin(v, 36, 30 + int(ins.y), 36, 40 + int(ins.w))
+	var m := UiKit.margin(v, 30, 24 + int(ins.y), 30, 40 + int(ins.w))
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(m)
 
-	var top := HBoxContainer.new()
-	var back := UiKit.button("‹ " + tr("BACK"), UiKit.MUTED, 24)
-	back.custom_minimum_size = Vector2(150, 64)
-	back.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
-	top.add_child(back)
-	var t := UiKit.label(tr("ADOPT_TITLE"), 36, UiKit.ACCENT, HORIZONTAL_ALIGNMENT_CENTER)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(t)
-	v.add_child(top)
+	v.add_child(UiKit.label("My Pet World", 52, UiKit.ACCENT, HORIZONTAL_ALIGNMENT_CENTER))
+	var pet := GameState.active_pet()
+	if pet:
+		var cont := UiKit.button(tr("MENU_CONTINUE") % pet.pet_name, UiKit.GREEN, 32)
+		cont.custom_minimum_size.y = 96
+		cont.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/pet_home.tscn"))
+		v.add_child(cont)
+		v.add_child(UiKit.label(tr("OR_NEW_FRIEND"), 24, UiKit.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+	else:
+		v.add_child(UiKit.label(tr("CHOOSE_FRIEND"), 30, UiKit.INK, HORIZONTAL_ALIGNMENT_CENTER))
 
-	# Tür
-	var sp := HBoxContainer.new()
-	sp.add_theme_constant_override("separation", 14)
-	var cat := UiKit.button(tr("SPECIES_CAT"), UiKit.GREEN, 28)
-	cat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sp.add_child(cat)
-	var dog := UiKit.button(tr("SPECIES_DOG_SOON"), UiKit.MUTED, 24)
-	dog.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dog.disabled = true
-	sp.add_child(dog)
-	v.add_child(sp)
+	_species_row = HBoxContainer.new()
+	_species_row.add_theme_constant_override("separation", 12)
+	v.add_child(_species_row)
 
 	_preview = PetPreview.new()
-	_preview.custom_minimum_size = Vector2(0, 380)
+	_preview.custom_minimum_size = Vector2(0, 400)
 	v.add_child(_preview)
+	_breed_label = UiKit.label("", 30, UiKit.ACCENT, HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(_breed_label)
+
+	_breed_grid = GridContainer.new()
+	_breed_grid.columns = 2
+	_breed_grid.add_theme_constant_override("h_separation", 10)
+	_breed_grid.add_theme_constant_override("v_separation", 10)
+	v.add_child(_breed_grid)
 
 	v.add_child(UiKit.label(tr("ADOPT_NAME"), 26))
 	_name = LineEdit.new()
-	_name.text = "Minnoş" if I18n.current() == "tr" else "Mittens"
 	_name.max_length = 16
 	_name.select_all_on_focus = true
+	_name.text_changed.connect(func(_t: String) -> void: _name_edited = true)
 	v.add_child(_name)
 
-	v.add_child(UiKit.label(tr("ADOPT_COLOR"), 26))
-	_coat_row = HBoxContainer.new()
-	_coat_row.add_theme_constant_override("separation", 10)
-	v.add_child(_coat_row)
-	v.add_child(UiKit.label(tr("ADOPT_PATTERN"), 26))
-	_pat_row = HBoxContainer.new()
-	_pat_row.add_theme_constant_override("separation", 10)
-	v.add_child(_pat_row)
 	v.add_child(UiKit.label(tr("ADOPT_PERSONALITY"), 26))
 	_pers_row = GridContainer.new()
 	_pers_row.columns = 2
@@ -88,56 +76,78 @@ func _ready() -> void:
 	_pers_row.add_theme_constant_override("v_separation", 10)
 	v.add_child(_pers_row)
 
-	var note := UiKit.label(tr("ADOPT_REAL_PET_NOTE"), 21, UiKit.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
-	v.add_child(note)
+	v.add_child(UiKit.label(tr("ADOPT_REAL_PET_NOTE"), 21, UiKit.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 	var go := UiKit.button(tr("ADOPT_GO"), UiKit.ACCENT, 34)
 	go.custom_minimum_size.y = 100
 	go.pressed.connect(_adopt)
 	v.add_child(go)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var mem := UiKit.button(tr("MENU_MEMORY"), Color(0.6, 0.52, 0.85), 22)
+	mem.pressed.connect(func() -> void: UiKit.popup(self, tr("MENU_MEMORY"), tr("MEMORY_COMING")))
+	row.add_child(mem)
+	var lang := UiKit.button("Türkçe" if I18n.current() == "tr" else "English", UiKit.MUTED, 22)
+	lang.pressed.connect(func() -> void:
+		I18n.set_locale("en" if I18n.current() == "tr" else "tr")
+		GameState.save_game()
+		get_tree().reload_current_scene())
+	row.add_child(lang)
+	v.add_child(row)
 	_refresh()
 
 
 func _refresh() -> void:
-	for c in _coat_row.get_children(): c.queue_free()
-	for c in _pat_row.get_children(): c.queue_free()
+	for c in _species_row.get_children(): c.queue_free()
+	for c in _breed_grid.get_children(): c.queue_free()
 	for c in _pers_row.get_children(): c.queue_free()
-	for i in COATS.size():
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(88, 88)
+	for sp in Breeds.SPECIES:
+		var b := UiKit.button(tr(SPECIES_KEYS[sp]), UiKit.ACCENT if sp == _species else UiKit.MUTED, 28)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.tooltip_text = tr(COATS[i][0])
-		var sb := UiKit.box(COATS[i][1], 44, 0, UiKit.ACCENT if i == _coat else Color(0.9, 0.85, 0.8))
-		sb.set_border_width_all(7 if i == _coat else 3)
-		for st in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(st, sb)
+		b.custom_minimum_size.y = 80
 		b.pressed.connect(func() -> void:
-			_coat = i
-			Sfx.play("pop", -10.0)
+			_species = sp
+			_breed = Breeds.of_species(sp)[0]
 			_refresh())
-		_coat_row.add_child(b)
-	for i in PATTERNS.size():
-		var b := UiKit.button(tr(PATTERNS[i]), UiKit.ACCENT2 if i == _pattern else UiKit.MUTED, 22)
+		_species_row.add_child(b)
+	for id in Breeds.of_species(_species):
+		var br: Dictionary = Breeds.LIST[id]
+		var b := UiKit.button(tr(br.key), UiKit.GREEN if id == _breed else Color(0.78, 0.72, 0.66), 23)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 70
+		b.custom_minimum_size.y = 76
+		# Renk örneği
+		var img := Image.create(48, 48, false, Image.FORMAT_RGBA8)
+		img.fill(br.main)
+		img.fill_rect(Rect2i(0, 30, 48, 18), br.light if br.light_amt > 0.5 else br.main)
+		if br.points_amt > 0.5:
+			img.fill_rect(Rect2i(30, 0, 18, 18), br.points)
+		if br.dark_amt > 0.5:
+			img.fill_rect(Rect2i(0, 0, 48, 12), br.dark)
+		b.icon = ImageTexture.create_from_image(img)
 		b.pressed.connect(func() -> void:
-			_pattern = i
+			_breed = id
 			_refresh())
-		_pat_row.add_child(b)
+		_breed_grid.add_child(b)
 	for i in PERSONALITIES.size():
-		var b := UiKit.button(tr(PERSONALITIES[i][1]), UiKit.GREEN if i == _pers else UiKit.MUTED, 24)
+		var b := UiKit.button(tr(PERSONALITIES[i][1]), UiKit.ACCENT2 if i == _pers else UiKit.MUTED, 24)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 70
+		b.custom_minimum_size.y = 68
 		b.pressed.connect(func() -> void:
 			_pers = i
 			_refresh())
 		_pers_row.add_child(b)
-	_preview.set_coat(COATS[_coat][1], COATS[_coat][2], _pattern)
+	var br: Dictionary = Breeds.get_breed(_breed)
+	_breed_label.text = tr(br.key)
+	if not _name_edited:
+		_name.text = br.name
+	_preview.show_breed(_breed)
 
 
 func _adopt() -> void:
 	var n := _name.text.strip_edges()
 	if n.is_empty():
-		n = "Minnoş"
-	var pet := PetData.create(n, COATS[_coat][1], COATS[_coat][2], _pattern, PERSONALITIES[_pers][0])
+		n = Breeds.get_breed(_breed).name
+	var pet := PetData.create_breed(n, _breed, PERSONALITIES[_pers][0])
 	GameState.adopt(pet)
 	get_tree().change_scene_to_file("res://scenes/pet_home.tscn")

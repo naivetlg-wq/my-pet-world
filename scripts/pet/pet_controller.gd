@@ -9,11 +9,11 @@ signal care_done(kind: String)
 
 enum State { IDLE, WALK, SIT, GO_BOWL, EAT, SLEEP, PETTED, COME }
 
-const WALK_SPEED := 0.24     # m/sn — gerçek bir kedinin sakin yürüyüşü
+var walk_speed_base := 0.24   # m/sn (kedi); köpek daha hızlı, kuş zıplayarak yavaş
 const TURN_SPEED := 3.2
 
 var data: PetData
-var body: CatBody
+var body: AnimalBody
 var state: State = State.IDLE
 ## Hayvanın dolaşabileceği alan (PetSpace içinde, merkez + yarıçap). Aşama 3'te gerçek ev haritası gelecek.
 var area_center := Vector3.ZERO
@@ -30,13 +30,17 @@ var _pet_release_timer := 0.0
 var _swatting := 0.0
 var _meow_cooldown := 8.0
 var _reaction_shown := false
+var _crunch_t := 0.0
 
 
 func setup(pet_data: PetData) -> void:
 	data = pet_data
-	body = CatBody.new()
+	body = AnimalBody.new().setup(data.breed)
 	add_child(body)
-	body.set_coat(data.coat_main, data.coat_second, data.pattern)
+	Sfx.species = body.species
+	match body.species:
+		"dog": walk_speed_base = 0.45
+		"bird": walk_speed_base = 0.13
 	if data.asleep:
 		_enter(State.SLEEP)
 	else:
@@ -71,7 +75,7 @@ func _enter(s: State) -> void:
 			body.eat = 1.0
 			body.tail_up = 0.3
 			_timer = 5.0
-			Sfx.play("lap" if _bowl and _bowl.kind == "water" else "crunch", -4.0)
+			Sfx.play("lap" if _bowl and _bowl.kind == "water" else ("crunch" if randf() < 0.5 else "crunch2"), -2.0)
 		State.PETTED:
 			_pet_strokes = 0.0
 			_reaction_shown = false
@@ -102,7 +106,7 @@ func _process(delta: float) -> void:
 			if _move_toward(_target, delta, 0.05):
 				if state == State.COME:
 					said.emit("SAY_HERE")
-					Sfx.play("mrrp")
+					Sfx.pet("short")
 					_enter(State.SIT)
 				else:
 					_enter(State.IDLE)
@@ -117,6 +121,10 @@ func _process(delta: float) -> void:
 					_enter(State.EAT)
 		State.EAT:
 			_timer -= delta
+			_crunch_t -= delta
+			if _crunch_t <= 0.0:
+				_crunch_t = randf_range(0.9, 1.4)
+				Sfx.play("lap" if (is_instance_valid(_bowl) and _bowl.kind == "water") else ("crunch" if randf() < 0.5 else "crunch2"), -3.0, randf_range(0.92, 1.08))
 			if is_instance_valid(_bowl):
 				_face(_bowl.position, delta)
 				var got := _bowl.consume(delta / 5.0)
@@ -132,7 +140,7 @@ func _process(delta: float) -> void:
 				Sfx.stop("lap")
 				care_done.emit(kind)
 				said.emit("SAY_YUMMY" if kind == "food" else "SAY_DRANK")
-				Sfx.play("meow_happy", -3.0)
+				Sfx.pet("happy", -2.0)
 				_enter(State.SIT)
 		State.SLEEP:
 			_timer -= delta
@@ -171,16 +179,16 @@ func _maybe_meow() -> void:
 	_meow_cooldown = randf_range(25.0, 50.0)
 	match data.most_urgent_need():
 		"food":
-			Sfx.play("meow_hungry")
+			Sfx.pet("hungry")
 			said.emit("SAY_HUNGRY")
 		"water":
-			Sfx.play("meow_hungry", -2.0, 1.08)
+			Sfx.pet("hungry", -2.0, 1.08)
 			said.emit("SAY_THIRSTY")
 		"love":
-			Sfx.play("meow_sad")
+			Sfx.pet("sad")
 			said.emit("SAY_LONELY")
 		"fun":
-			Sfx.play("mrrp")
+			Sfx.pet("short")
 			said.emit("SAY_BORED")
 
 
@@ -200,13 +208,13 @@ func _move_toward(target: Vector3, delta: float, stop_dist: float) -> bool:
 	_face(target, delta)
 	var fwd := transform.basis.z
 	var facing := fwd.dot(to.normalized())
-	var speed := WALK_SPEED * clampf(facing, 0.15, 1.0)
+	var speed := walk_speed_base * clampf(facing, 0.15, 1.0)
 	if state == State.COME:
 		speed *= 1.6
 	position += to.normalized() * minf(dist, speed * delta)
 	position.y = 0.0
 	body.walk = 1.0
-	body.walk_speed = speed / WALK_SPEED
+	body.walk_speed = speed / walk_speed_base
 	return false
 
 
@@ -306,6 +314,8 @@ func _update_petting(delta: float) -> void:
 	var strength := clampf(_pet_strokes / 300.0, 0.0, 1.0)
 	match _pet_zone:
 		"head":
+			if strength > 0.5 and not _reaction_shown and body.species != "cat":
+				Sfx.pet("happy", -4.0)
 			body.eyes_closed = strength
 			body.happy = strength
 			body.sit = 1.0
@@ -325,7 +335,7 @@ func _update_petting(delta: float) -> void:
 					Sfx.set_purr(1.0)
 				else:
 					_swatting = 0.9
-					Sfx.play("mrrp")
+					Sfx.pet("short")
 					said.emit("SAY_BELLY")
 	if strength > 0.7 and not _reaction_shown and _pet_zone != "belly":
 		_reaction_shown = true

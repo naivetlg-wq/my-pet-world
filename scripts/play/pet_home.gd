@@ -37,10 +37,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	data = GameState.active_pet()
 	if data == null:
-		# İlk açılış: varsayılan kedi (sahiplenme ekranı AR doğrulandıktan sonra bağlanacak)
-		var name := "Minnoş" if I18n.current() == "tr" else "Mittens"
-		data = PetData.create(name, Color(0.88, 0.52, 0.22), Color(0.98, 0.95, 0.9), 1, "playful")
-		GameState.adopt(data)
+		get_tree().change_scene_to_file.call_deferred("res://scenes/adopt.tscn")
+		return
 	_build_hud()
 	if not _ar_possible():
 		_on_status("AR_ONLY_DEVICE")
@@ -76,7 +74,7 @@ func _spawn_pet() -> void:
 	pet.care_done.connect(_on_care_done)
 	var v: Vector3 = stage.pet_space.to_local(stage.viewer_position())
 	pet.rotation.y = atan2(v.x, v.z)   # kameraya dönük başla
-	Sfx.play("mrrp")
+	Sfx.pet("short")
 	_show_toast(tr("SAY_HELLO") % data.pet_name)
 
 
@@ -117,13 +115,14 @@ func _build_hud() -> void:
 	nv.add_child(_name_label)
 	nv.add_child(_mood_label)
 	row.add_child(nv)
-	var lang := UiKit.button("TR" if I18n.current() == "tr" else "EN", UiKit.MUTED, 22)
-	lang.custom_minimum_size = Vector2(70, 60)
-	lang.pressed.connect(func() -> void:
-		I18n.set_locale("en" if I18n.current() == "tr" else "tr")
+	var menu := UiKit.button("≡", UiKit.MUTED, 30)
+	menu.tooltip_text = tr("BTN_CHOOSE")
+	menu.custom_minimum_size = Vector2(70, 60)
+	menu.pressed.connect(func() -> void:
 		GameState.save_game()
-		get_tree().reload_current_scene())
-	row.add_child(lang)
+		Sfx.set_purr(0.0)
+		get_tree().change_scene_to_file("res://scenes/adopt.tscn"))
+	row.add_child(menu)
 	tv.add_child(row)
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -263,7 +262,7 @@ func _show_toast(text: String) -> void:
 func _on_care_done(kind: String) -> void:
 	if GameState.reward_care(6 if kind == "love" else 4, 2):
 		_show_toast(tr("LEVEL_UP") % [data.pet_name, data.level])
-		Sfx.play("meow_happy", 0.0, 1.1)
+		Sfx.pet("happy", 0.0, 1.05)
 	GameState.save_game()
 	_refresh_bars()
 
@@ -375,7 +374,8 @@ func _spawn_heart() -> void:
 	s.no_depth_test = true
 	s.shaded = false
 	stage.pet_space.add_child(s)
-	s.global_position = pet.body.center_position() + Vector3(randf_range(-0.06, 0.06), 0.2, 0)
+	s.pixel_size = 0.0006 * clampf(pet.body.height() / 0.3, 0.6, 1.8)
+	s.global_position = pet.global_position + Vector3(randf_range(-0.06, 0.06), pet.body.height(), 0)
 	var tw := s.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(s, "global_position", s.global_position + Vector3(randf_range(-0.05, 0.05), 0.22, 0), 1.2)

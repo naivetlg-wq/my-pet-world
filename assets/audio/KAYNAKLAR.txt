@@ -1,0 +1,7 @@
+Gerçek ses kayıtları (hepsi CC0 - kamu malı, ticari kullanım serbest), OpenGameArt.org:
+- Kedi miyavlamaları ve mırlama: "Cat Purr & Meow" - Kerzoven (https://opengameart.org/content/cat-purr-meow)
+- Kısa miyav: "Meow" - IgnasD (https://opengameart.org/content/meow)
+- Köpek havlaması: "Dog barking (mono)" (https://opengameart.org/content/dog-barking-mono) - CC0 seçeneği
+- Kuş cıvıltısı: "Bird chirping sounds" - syncopika (https://opengameart.org/content/bird-chirping-sounds)
+- Yeme çıtırtısı: "7 Eating Crunches" (https://opengameart.org/content/7-eating-crunches)
+Su içme (lap.wav), esneme (yawn.wav) ve düğme sesi (pop.wav) henüz bilgisayarla üretilmiş geçici seslerdir.

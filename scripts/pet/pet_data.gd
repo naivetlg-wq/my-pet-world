@@ -16,6 +16,7 @@ const OFFLINE_HEALTH_FLOOR := 50.0
 
 var id: String = ""
 var species: String = "cat"
+var breed: String = "cat_tabby"
 var pet_name: String = "Minnoş"
 var coat_main := Color(0.88, 0.52, 0.22)
 var coat_second := Color(0.98, 0.95, 0.9)
@@ -27,6 +28,14 @@ var xp: int = 0
 var asleep: bool = false
 var needs := {"food": 80.0, "water": 80.0, "energy": 90.0, "clean": 90.0, "fun": 70.0, "love": 70.0, "health": 100.0}
 var last_update_unix: int = 0
+
+
+static func create_breed(name_: String, breed_id: String, personality_: String) -> PetData:
+	var b := Breeds.get_breed(breed_id)
+	var p := create(name_, b.main, b.light, b.pattern, personality_)
+	p.breed = breed_id
+	p.species = b.species
+	return p
 
 
 static func create(name_: String, main: Color, second: Color, pattern_: int, personality_: String) -> PetData:
@@ -44,7 +53,7 @@ static func create(name_: String, main: Color, second: Color, pattern_: int, per
 
 func to_dict() -> Dictionary:
 	return {
-		"id": id, "species": species, "name": pet_name,
+		"id": id, "species": species, "breed": breed, "name": pet_name,
 		"coat_main": coat_main.to_html(false), "coat_second": coat_second.to_html(false),
 		"pattern": pattern, "personality": personality, "created": created_unix,
 		"level": level, "xp": xp, "asleep": asleep, "needs": needs.duplicate(),
@@ -56,6 +65,7 @@ static func from_dict(d: Dictionary) -> PetData:
 	var p := PetData.new()
 	p.id = str(d.get("id", ""))
 	p.species = str(d.get("species", "cat"))
+	p.breed = str(d.get("breed", "cat_tabby"))
 	p.pet_name = str(d.get("name", "Minnoş"))
 	p.coat_main = Color.html(str(d.get("coat_main", "e0853a")))
 	p.coat_second = Color.html(str(d.get("coat_second", "faf2e6")))

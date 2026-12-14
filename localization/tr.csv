@@ -15,13 +15,12 @@ OK,Tamam
 BACK,Geri
 ADOPT_TITLE,Yeni Dostun
 SPECIES_CAT,Kedi
-SPECIES_DOG_SOON,Köpek (yakında)
 ADOPT_NAME,Adı
 ADOPT_COLOR,Tüy rengi
 ADOPT_PATTERN,Desen
 ADOPT_PERSONALITY,Karakteri
 ADOPT_REAL_PET_NOTE,"Unutma: Sanal bir hayvana bakmak, gerçek bir hayvanın bakımının yerini tutmaz. Gerçek hayvanlar her gün emek ve sevgi ister."
-ADOPT_GO,Sahiplen
+ADOPT_GO,Sahiplen ve Başla
 COAT_ORANGE,Turuncu
 COAT_GREY,Gri
 COAT_BLACK,Siyah
@@ -46,7 +45,7 @@ MOOD_LONELY,Sevilmek istiyor
 MOOD_BORED,Canı sıkılıyor
 MOOD_TIRED,Uykusu var
 MOOD_DIRTY,Yıkanmak istiyor
-SAY_HERE,Miyav! Geldim!
+SAY_HERE,Geldim!
 SAY_YUMMY,"Mmm, çok lezzetliydi!"
 SAY_DRANK,Susuzluğum geçti.
 SAY_WOKE,%s uyandı!
@@ -55,8 +54,8 @@ SAY_HUNGRY,%s acıktı. Bana mama verir misin?
 SAY_THIRSTY,%s susadı.
 SAY_LONELY,%s sevilmek istiyor.
 SAY_BORED,%s oyun oynamak istiyor!
-SAY_BELLY,Hop! Karnını pek sevmiyor :)
-SAY_PURR,%s mırlıyor...
+SAY_BELLY,Hop! Karnına dokunulmasını pek sevmiyor :)
+SAY_PURR,%s çok mutlu...
 SAY_GOOD_MORNING,Günaydın! %s seni bekliyordu.
 SAY_MISSED_YOU,%s seni özlemiş!
 SAY_HELLO,Merhaba! Ben %s.
@@ -71,8 +70,24 @@ AR_LOW_LIGHT,Ortam çok karanlık. Işığı açın.
 AR_TOO_FAST,Telefonu daha yavaş hareket ettirin.
 AR_NO_FEATURES,Zemini daha net görmem gerek. Desenli bir zemine doğru tutun.
 AR_SCAN,Telefonu zemine doğru tutup yavaşça sağa sola gezdirin.
-AR_TAP_FLOOR,"Zemin bulundu! Halkanın olduğu yere ya da zemine dokun, kedin oraya gelsin."
-BTN_REPLACE,Kediyi yeniden yerleştir
+AR_TAP_FLOOR,"Zemin bulundu! Halkaya ya da zemine dokun, dostun oraya gelsin."
+BTN_REPLACE,Dostunu yeniden yerleştir
+BTN_CHOOSE,Dost seçimi
+SPECIES_DOG,Köpek
+SPECIES_BIRD,Kuş
+CHOOSE_FRIEND,Dostunu seç
+OR_NEW_FRIEND,ya da yeni bir dost seç:
+BREED_CAT_TABBY,Tekir Kedi
+BREED_CAT_GINGER,Sarman Kedi
+BREED_CAT_VAN,Van Kedisi
+BREED_CAT_BLACK,Siyah Kedi
+BREED_CAT_GREY,Gri Kedi
+BREED_DOG_SHEPHERD,Kurt Köpeği
+BREED_DOG_KANGAL,Kangal
+BREED_DOG_GOLDEN,Golden
+BREED_BIRD_BUDGIE,Muhabbet Kuşu
+BREED_BIRD_CANARY,Kanarya
+BREED_BIRD_COCKATIEL,Sultan Papağanı
 AR_ONLY_DEVICE,Bu oyun telefonun gerçek kamerasıyla çalışır. Lütfen Android telefon veya tablette açın.
 BTN_FOOD,Mama
 BTN_WATER,Su

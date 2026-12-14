@@ -14,9 +14,9 @@ func check(cond: bool, msg: String) -> void:
 
 func _initialize() -> void:
 	print("== Script derleme ==")
-	for p in ["res://scripts/pet/pet_data.gd", "res://scripts/pet/cat_body.gd", "res://scripts/pet/pet_controller.gd",
+	for p in ["res://scripts/pet/pet_data.gd", "res://scripts/pet/animal_body.gd", "res://scripts/pet/breeds.gd", "res://scripts/pet/pet_controller.gd",
 			"res://scripts/pet/food_bowl.gd", "res://scripts/core/game_state.gd", "res://scripts/core/i18n.gd",
-			"res://scripts/core/sfx.gd", "res://scripts/ui/ui_kit.gd", "res://scripts/ui/main_menu.gd",
+			"res://scripts/core/sfx.gd", "res://scripts/ui/ui_kit.gd", 
 			"res://scripts/ui/adopt.gd", "res://scripts/ui/pet_preview.gd", "res://scripts/play/ar_stage.gd", "res://scripts/play/pet_home.gd"]:
 		var s: GDScript = load(p)
 		check(s != null and s.can_instantiate(), p)
@@ -36,6 +36,9 @@ func _initialize() -> void:
 	check(pet.add_xp(1000) and pet.level == 2, "seviye atlama")
 	pet.needs.food = 10.0
 	check(pet.most_urgent_need() == "food" and pet.mood_key() in ["MOOD_HUNGRY", "MOOD_OK"], "en acil ihtiyaç: mama")
+	var b = PD.create_breed("Karabaş", "dog_shepherd", "calm")
+	var b2 = PD.from_dict(JSON.parse_string(JSON.stringify(b.to_dict())))
+	check(b2.breed == "dog_shepherd" and b2.species == "dog", "ırk kaydı (köpek)")
 	print("== Çeviriler ==")
 	for loc in ["tr", "en"]:
 		var f := FileAccess.open("res://localization/%s.csv" % loc, FileAccess.READ)

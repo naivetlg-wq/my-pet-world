@@ -1,19 +1,9 @@
 extends Node
-## Ses çalar. Hayvan sesleri dilden bağımsızdır (miyav her dilde miyav).
-## NOT: Şu anki kedi sesleri bilgisayarla sentezlenmiş geçici seslerdir; yayından önce
-## gerçek kedi kayıtlarıyla (telifsiz/CC0 ya da lisanslı) değiştirilecek.
+## Hayvan sesleri: gerçek kayıtlar (assets/audio/<tür>/..., kaynaklar KAYNAKLAR.txt'de).
+## Olaylar: happy, hungry, sad, morning, short (+ kedide purr döngüsü). Sesler dilden bağımsızdır.
 
-const SOUNDS := {
-	"meow_happy": "res://assets/audio/meow_happy.wav",
-	"meow_hungry": "res://assets/audio/meow_hungry.wav",
-	"meow_sad": "res://assets/audio/meow_sad.wav",
-	"meow_morning": "res://assets/audio/meow_morning.wav",
-	"mrrp": "res://assets/audio/mrrp.wav",
-	"crunch": "res://assets/audio/crunch.wav",
-	"lap": "res://assets/audio/lap.wav",
-	"yawn": "res://assets/audio/yawn.wav",
-	"pop": "res://assets/audio/pop.wav",
-}
+const EVENTS := ["happy", "hungry", "sad", "morning", "short"]
+var species := "cat"
 var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
 var _purr: AudioStreamPlayer
@@ -21,18 +11,24 @@ var _purr_target := 0.0
 
 
 func _ready() -> void:
-	for k in SOUNDS:
-		_streams[k] = load(SOUNDS[k])
+	for sp in ["cat", "dog", "bird"]:
+		for e in EVENTS:
+			var path := "res://assets/audio/%s/%s.ogg" % [sp, e]
+			if ResourceLoader.exists(path):
+				_streams["%s_%s" % [sp, e]] = load(path)
+	for k in ["crunch", "crunch2"]:
+		_streams[k] = load("res://assets/audio/common/%s.ogg" % k)
+	_streams["lap"] = load("res://assets/audio/lap.wav")
+	_streams["yawn"] = load("res://assets/audio/yawn.wav")
+	_streams["pop"] = load("res://assets/audio/pop.wav")
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
 	_purr = AudioStreamPlayer.new()
-	var purr: AudioStreamWAV = load("res://assets/audio/purr.wav")
+	var purr: AudioStreamOggVorbis = load("res://assets/audio/cat/purr.ogg")
 	purr = purr.duplicate()
-	purr.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	purr.loop_begin = 0
-	purr.loop_end = int(purr.get_length() * purr.mix_rate)
+	purr.loop = true
 	_purr.stream = purr
 	_purr.volume_db = -60.0
 	add_child(_purr)
@@ -40,6 +36,11 @@ func _ready() -> void:
 
 func enabled() -> bool:
 	return bool(GameState.settings.get("sound", true))
+
+
+## Hayvanın sesi (aktif türe göre): pet("happy"), pet("hungry") ...
+func pet(event: String, volume_db := 0.0, pitch := 1.0) -> void:
+	play("%s_%s" % [species, event], volume_db, pitch * randf_range(0.96, 1.04))
 
 
 func play(name: String, volume_db := 0.0, pitch := 1.0) -> void:
@@ -60,9 +61,9 @@ func stop(name: String) -> void:
 			p.stop()
 
 
-## Mırlama sesini yumuşakça aç/kapat (0..1)
+## Mırlama (yalnızca kedide). Köpek ve kuşta sessiz kalır.
 func set_purr(amount: float) -> void:
-	_purr_target = amount if enabled() else 0.0
+	_purr_target = amount if (enabled() and species == "cat") else 0.0
 
 
 func _process(delta: float) -> void:
